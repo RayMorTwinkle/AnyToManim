@@ -1,0 +1,350 @@
+{
+  "python": "3.12.13",
+  "platform": [
+    "Darwin",
+    "arm64"
+  ],
+  "runner_sha256": "fa7f8676299a75f46e59201cf10c455caf39506b2636f14869a365b4db83a318",
+  "source_sha256": {
+    "src/anytomanim/subs.py": "b49ba75ac5ae9a660e2f34579653506faf4033ce5c95b3909448e55fa5900c7e",
+    "src/anytomanim/caption_clock.py": "61fa03851e64283754e311d1046889b1828b8cbe103a409ddce93553c2bc59a1"
+  },
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "case": "complete-audit",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:03,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "reference-only",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "estimate-only",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: subtitle timing is ESTIMATED from audio_seconds + gap and may drift\nsubtitle timing: estimate\n",
+      "timing": "estimate",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:02,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "reordered-beats",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 2,
+          "positive_cues": 2,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:01,000\n听\n\n2\n00:00:02,300 --> 00:00:04,300\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "bilingual-short-translation",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.en.srt\nout/beats.zh.srt\nout/beats.bilingual.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 6,
+          "positive_cues": 6,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:01,585\n观测波形中的持续变化并标出每一段旁白的开始和\n\n2\n00:00:01,585 --> 00:00:01,666\n结束。\n\n3\n00:00:01,666 --> 00:00:02,252\n观测波形中的持续变化并标出每一段旁白的开始和\n\n4\n00:00:02,252 --> 00:00:02,333\n结束。\n\n5\n00:00:02,333 --> 00:00:02,919\n观测波形中的持续变化并标出每一段旁白的开始和\n\n6\n00:00:02,919 --> 00:00:03,000\n结束。\n"
+        },
+        "en": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:03,000\nA\n"
+        },
+        "bilingual": {
+          "cues": 6,
+          "positive_cues": 6,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:01,585\nA\n观测波形中的持续变化并标出每一段旁白的开始和\n\n2\n00:00:01,585 --> 00:00:01,666\nA\n结束。\n\n3\n00:00:01,666 --> 00:00:02,252\nA\n观测波形中的持续变化并标出每一段旁白的开始和\n\n4\n00:00:02,252 --> 00:00:02,333\nA\n结束。\n\n5\n00:00:02,333 --> 00:00:02,919\nA\n观测波形中的持续变化并标出每一段旁白的开始和\n\n6\n00:00:02,919 --> 00:00:03,000\nA\n结束。\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "partial-render",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json: audit belongs to a partial render; trying next timing source\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "duplicate-id",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json: duplicate audit beat b01; trying next timing source\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "damaged-audit-json",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json: Expecting value: line 1 column 11 (char 10); trying next timing source\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "negative-origin",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json: timing needs finite, increasing, nonnegative timestamps; trying next timing source\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "reversed-reference",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: reference.srt: timing needs finite, increasing, nonnegative timestamps; trying next timing source\nwarning: subtitle timing is ESTIMATED from audio_seconds + gap and may drift\nsubtitle timing: estimate\n",
+      "timing": "estimate",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:02,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "incomplete-audit",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json: audit lacks some beat ids; trying next timing source\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "unrelated-reference",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: reference.srt: reference cues do not match the narration; trying next timing source\nwarning: subtitle timing is ESTIMATED from audio_seconds + gap and may drift\nsubtitle timing: estimate\n",
+      "timing": "estimate",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:02,000\n看\n"
+        }
+      },
+      "passed": true
+    }
+  ]
+}

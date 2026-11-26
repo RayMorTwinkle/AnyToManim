@@ -1,0 +1,23 @@
+{
+  "beats": [
+    {
+      "id": "b01",
+      "add": [{"id": "axes", "from": null}, {"id": "curve", "from": null}, {"id": "point", "from": null}],
+      "focus": "point"
+    },
+    {
+      "id": "b02",
+      "keep": ["axes", "curve"],
+      "add": [{"id": "start_mark", "from": "point"}, {"id": "loss_level", "from": "point"}],
+      "change": [{"from": "point", "to": "point", "how": "沿曲线从横坐标二滑到一"}],
+      "focus": "point"
+    },
+    {
+      "id": "b03",
+      "keep": ["axes", "curve", "start_mark", "loss_level"],
+      "add": [{"id": "second_mark", "from": "point"}],
+      "change": [{"from": "point", "to": "point", "how": "沿曲线从横坐标一滑到二分之一"}],
+      "focus": "point"
+    }
+  ]
+}

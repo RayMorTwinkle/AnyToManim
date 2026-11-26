@@ -1,159 +1,92 @@
- <div align="center">
-
-> [English](./README_en.md) | **简体中文**
-
-<img src="assets/logo.svg" alt="AnyToManim" width="112">
+<div align="center">
+<img src="assets/logo.svg" alt="" width="88">
 
 # AnyToManim
 
-**让编码 Agent 做出有连续性的讲解动画：一套 Skill、一组确定性工具，和一个能证明它们是否有用的评测。**
+**用旁白给动画定时，让同一个物件接住下一句话。**
 
-![Python](https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?logo=python&logoColor=white)
-![Manim](https://img.shields.io/badge/ManimCE-%E2%89%A50.18-FF6E4A)
-![Agent](https://img.shields.io/badge/Agent-Skill%20%2B%20CLI-81b29a)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+面向编码 Agent 和 Manim 作者的讲解视频工具箱 · Python 3.10+ · MIT
 
+[中文交互展台](docs/index.html) · [观看中文宣传片](docs/media/promo.mp4) · [重放本轮评测](docs/evals/refactor-1126-report.md) · [English](README_en.md)
 </div>
 
----
+## 看一眼成片
 
-## 这个项目在回答什么问题
+讲梯度下降时，观众要追的是曲线上的那个点。下一句讲斜率，如果点、曲线和坐标轴一起消失，观众就得重新认图。下面两行来自仓库已有的同题影片。可以沿着黄点的轨迹看一次，再留意换拍时哪些对象还在。[历史影片对照页](docs/evals/round2/index.html)
 
-现在的模型已经能直接写 Manim、配旁白、自己检查成品。所以真正的问题不是「能不能生成动画」，而是：
+![历史评测中的梯度下降画面，上排使用旧工具，下排加入了编排规范](assets/readme/gradient-before-after.png)
 
-> **在模型已经很强的情况下，一个 Skill 还能增加什么？怎么证明？**
+克隆后用浏览器打开 `docs/index.html` 即可操作交互展台和播放本地媒体。历史对照还收录了傅立叶级数和哈希表。每种配置在每个主题上只保留一支片，部分配置的模型思考强度也不同，适合逐镜找问题。关于这轮重构的结论和原始输出，见[字幕评测报告](docs/evals/refactor-1126-report.md)。
 
-AnyToManim 最早也内置了一个 Agent 来驱动生成。后来我们用直接生成做基线，发现差距并不大，于是放弃内置 Agent，改做三件事：
+## 它怎样工作
 
-1. **Skill：** 把模型不会自己想到的东西写下来，重点是「编排」，也就是物件如何从一个镜头延续到下一个。
-2. **工具：** 把确定性的事交给 CLI：语音合成、测时长、渲染、分镜检查、版面检查、字幕。
-3. **评测：** 在隔离环境里对比有无 Skill，让 Skill 在结果里迭代，而不是凭感觉改。
+| 创作时要决定什么 | 存在哪里 | 下一步怎样检查 |
+| --- | --- | --- |
+| 每一拍讲什么，屏幕上发生什么 | `beats.json` 的 `narration`、`visual`、可选双语 `subtitle` | 合成后回填实际音频文件和时长 |
+| 哪些物件留下、变形或退场 | `storyboard.json`，用稳定的对象 ID 串起镜头 | 渲染前运行 `storyboard`，定位引用了不存在对象的节拍 |
+| 动作怎样跟着这句旁白走 | Manim 场景用 `voiceover(beat="b02")` 取得实测时长 | 低清渲染后用 `preview` 查看逐拍画面、残留对象和时长 |
+| 播放器该在哪一刻换字幕 | 渲染生成的 `<场景>.audit.json` | 用 `subtitles` 输出 SRT 或封装可切换字幕轨 |
 
-模型负责创作，CLI 负责确定性工作，评测负责说真话。
+宿主 Agent 写文案、分镜和场景代码。CLI 负责可独立重跑的工作。正式 TTS 可以生成不同的读法，因此场景复用已经量过的那份 WAV。完整的创作顺序和可执行的编排范例随 Python 包分发。[工作流](src/anytomanim/guides/WORKFLOW.md) · [编排指南](src/anytomanim/guides/ORCHESTRATION.md) · [动画范例](src/anytomanim/guides/recipes/README.md)
 
-## 效果
+## 先跑一拍
 
-同一模型、同一主题。上排是旧工具，每段换一个标题；下排是编排 Skill，没有常驻标题，主图更大，物件跨段保留。静态截图看不出全部差别，连续性要看影片：12 支对照影片在 [`docs/evals/round2/`](docs/evals/round2/)，克隆后用浏览器打开 `index.html` 即可。
-
-![梯度下降：旧工具与编排 Skill 对比](assets/readme/gradient-before-after.png)
-
-三个主题（梯度下降、傅立叶级数、哈希表）的量测：
-
-| 指标 | 旧工具<br>Sol 高强度 | Skill 第一版<br>Sol 高强度 | Skill 第二版<br>Sol 中强度 |
-|---|---:|---:|---:|
-| 清空画面（次/分钟） | 2.3–6.4 | **0** | 分镜计划 0，未量测 |
-| 物件停留时间 | 6.4–7.4 秒 | **8.5–10.5 秒** | 未量测 |
-| 静止画面占比 | 9–17% | 35–50% | **19–33%** |
-| 镜头移动 | 0 | 0 | **1–3 个节拍** |
-| 常驻标题 | 1/3 支 | 3/3 支 | **0/3 支** |
-
-**这些数字该怎么读：** 每格只有一支影片，第二版还换了思考强度，所以这是诊断，不是结论。第一版让连续性变好，却让画面变静、变空；第二版修的正是这两点。这个来回才是评测的价值。
-
-## 工作方式
-
-```mermaid
-flowchart LR
-    A[主题 / 论文 / 代码库] --> B[brief.md]
-    B --> C[beats.json<br/>旁白节拍]
-    C --> D[storyboard.json<br/>每个物件的去向]
-    D --> E{storyboard 检查}
-    E -- 不通过 --> D
-    E -- 通过 --> F[TTS 合成并量测时长]
-    F --> G[场景代码<br/>时长全部来自音频]
-    G --> H[render]
-    H --> I{preview 检查<br/>同步 / 版面 / 静止}
-    I -- 有问题 --> G
-    I -- 通过 --> J[final.mp4 + 字幕]
-```
-
-设计上有两个判断：
-
-- **音频先行。** 先合成旁白并量出真实秒数，动画时长都从音频派生，同步是构造出来的，不是事后对齐的。
-- **先定去向，再写代码。** 写场景前先写 `storyboard.json`，规定每个物件这一拍是保留、变形还是退场。退场要写理由。
-
-## Skill 里有什么
-
-| 内容 | 位置 | 作用 |
-|---|---|---|
-| 编排原则 | [`ORCHESTRATION.md`](src/anytomanim/guides/ORCHESTRATION.md) | 退场前先问：它能不能变成下一个东西？ |
-| 分镜规范 | [`STORYBOARD.md`](src/anytomanim/guides/STORYBOARD.md) | 把连续性变成可检查的计划 |
-| 场景规范 | [`SCENE_GUIDE.md`](src/anytomanim/guides/SCENE_GUIDE.md) | 节奏、填满画面、镜头、可读性 |
-| 文案规范 | [`SCRIPT.md`](src/anytomanim/guides/SCRIPT.md) | 让每句话接住上一句 |
-| 14 个范例 | [`recipes/`](src/anytomanim/guides/recipes/README.md) | 每个范例演示一种编排，可直接渲染 |
-
-## 评测怎么做
-
-### 对照组必须干净
-
-`anytomanim bench` 让模型在有无工具链的条件下完成同一题，产物落在同一结构里，方便比较。
-
-- 两组都用干净的 `HOME` 和 `CODEX_HOME`，不加载个人配置、技能和记忆。
-- 对照组在中性路径运行，提示词不出现项目名称和路径，所用 Python 里没有本项目。
-- macOS Seatbelt 在系统层禁止读取项目，而不是靠提示词要求。跑完再扫描日志，记录越界和联网指令。
-
-隔离要能被验证：我们让模型主动尝试读取项目，确认读取失败，也确认它看不到技能列表和全局指示。
-
-### 三层评审，各管各的
-
-| 层 | 工具 | 擅长 | 看不到 |
-|---|---|---|---|
-| 量测 | `eval`、`preview`、`storyboard` | 清场、静止、版面、同步，稳定可重复 | 内容好不好 |
-| AI 评审 | `judge`（成对盲评） | 准确性、可读性、画面完成度 | 旁白，也不直接评连续性 |
-| 人 | `blind` 或对照页 | 看得懂吗、顺不顺 | 样本小，可能有偏见 |
-
-三层可以互相矛盾，这正是我们想要的。第一版 Skill 在 AI 评审中输给旧工具（9 次评分 2 比 7），量测和人工观看却都说连续性更好。我们没有选一个来相信，而是逐条查证：AI 指出的残影是真的，它没评到的连续性也是真的。
-
-### 这份评测不能证明什么
-
-- 每个主题只有一支影片，差异可能来自随机波动。
-- 人工判断来自作者一人，看片时知道版本，不是盲评。
-- 评测主要在 Codex 的模型上进行，语音用本机 TTS，所以没有评估声音。
-- 「画面要满」是我们的审美选择，不是从数据得出的结论。
-
-## 快速开始
+下面的示例讲解在平方函数上做两次梯度下降。第一步只检查分镜，用 Python 3.10 或更新版本即可，在仓库根目录运行。
 
 ```bash
 git clone https://github.com/RayMorTwinkle/AnyToManim.git
 cd AnyToManim
-pip install -e .
-anytomanim doctor          # 检查 ffmpeg、LaTeX 等依赖
+PYTHONPATH=src python3 -m anytomanim.cli storyboard \
+  examples/gradient-step/storyboard.json --beats examples/gradient-step/beats.json
+# storyboard: ok (3 beats)
 ```
 
-也可以直接交给 Agent：
+有 macOS 本机语音、FFmpeg/ffprobe 和 Manim 所需的原生依赖后，可以继续做出可播放的草稿。在同一终端运行以下命令。复制示例是为了方便 TTS 将实测时长写回节拍文件，并保留原始文案供对照。
 
-```text
-安装 AnyToManim，运行 anytomanim doctor 并补齐依赖。
-再用 anytomanim export-guides ./guides 导出规范，
-按 guides/WORKFLOW.md 做一支讲解影片，主题是：<你的主题>
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+export ANYTOMANIM_TTS=draft
+anytomanim doctor
+demo_dir=$(mktemp -d)
+cp -R examples/gradient-step/. "$demo_dir/"
+cd "$demo_dir"
+anytomanim tts --beats beats.json
+movie=$(anytomanim render scenes/GradientStep.py --quality ql)
+anytomanim preview "$movie"
+anytomanim subtitles beats.json --mux "$movie" --mux-out gradient-step.mp4
 ```
 
-不需要 API Key 也能试：设置 `ANYTOMANIM_TTS=draft`，就会使用本机语音。正式旁白使用 MiMo-TTS，把 `MIMO_API_KEY` 写进 `.env`。
+打开生成的 `gradient-step.mp4`，在播放器的字幕菜单切换中英轨道。修改一句旁白后重新执行 TTS、渲染与字幕命令，未改动的旁白将复用缓存。切换正式语音时取消 `ANYTOMANIM_TTS` 并配置自己的语音服务。给 Agent 使用时，可直接交给它项目的 [Skill](skills/anytomanim/SKILL.md)，或执行 `anytomanim export-guides ./guides` 导出指南。
 
-## 命令
+## 为什么要测字幕
 
-| 命令 | 用途 |
-|---|---|
-| `doctor` | 检查环境 |
-| `export-guides` | 导出 Skill 规范和范例 |
-| `tts` / `measure` | 合成旁白、量测时长 |
-| `storyboard` | 检查分镜连续性 |
-| `render` / `preview` | 渲染，并输出逐拍总览、同步与版面警告 |
-| `assemble` / `subtitles` / `bgm` | 拼接、字幕、配乐 |
-| `eval` | 对任意 MP4 做诊断，不给总分 |
-| `judge` / `blind` | AI 成对评审、生成人工盲评素材 |
-| `bench` / `bench-report` | 跑评测矩阵并汇总 |
+旧版里，英文一词配上较长的中文译文，会生成起止时间相同的字幕。SRT 文件能写出，播放器却没有时间展示那些字。另一个入口接受显式指定的渲染审计，如果拿到中途失败的记录，也可能把不完整的时间信息传给下游。
 
-## 已知问题
+用同一份脚本调用两版的 `subtitles`，固定案例中符合预期的数量从 **6/12 到 12/12**。长中文配一个英文字母的那一拍，六条双语字幕里有正时长的从 **1 条到 6 条**。其中仍有片段只显示 81 毫秒，是否读得完要另外验证。影片的美感和逐字口型同步属于另一个评测问题。[对照报告](docs/evals/refactor-1126-report.md) · [脚本和原始记录](docs/evals/artifacts/)
 
-- 长条形主体（比如数组）仍然容易留下大片空白，哈希表那支影片就是例子。
-- `preview` 的「主体过小」警告会误报并排的小图，只能当提示。
-- 分镜检查只检查计划，不检查影片是否照做。
-- 隔离依赖 macOS 的 `sandbox-exec`，其他系统上 `bench` 会拒绝运行。
+## 按需使用 CLI
 
-## 致谢与许可
+| 要做的事 | 命令 |
+| --- | --- |
+| 检查环境、导出写作和分镜规范 | `doctor`、`export-guides` |
+| 检查分镜的对象生命周期 | `storyboard` |
+| 合成或复用逐拍旁白，量音频时长 | `tts`、`measure` |
+| 渲染场景，检查逐拍画面与审计 | `render`、`preview` |
+| 拼接成片、封字幕、混入可闪避的背景音乐 | `assemble`、`subtitles`、`bgm` |
+| 检测停帧、静音、黑帧等，制作人工盲评材料 | `eval`、`blind` |
+| 安排成对视觉评审、隔离运行评测、汇总结果 | `judge`、`bench`、`bench-report` |
+| 通过内置参考驱动批量生成 | `run` |
 
-代码以 [MIT](LICENSE) 授权。
+查看 `anytomanim <命令> --help` 获取参数。跑本地测试可在激活虚拟环境后使用 `python -m unittest discover -s tests -v`。一些测试会实际调用渲染器、字体栈或系统媒体工具。
 
-动画技法受 [3Blue1Brown](https://www.3blue1brown.com/) 启发，本项目与 3Blue1Brown 没有任何关联，不包含其视频、字幕或声音，代码为独立实现。渲染基于 [Manim Community](https://www.manim.community/)。
+## 怎样解释评测
 
-本项目由 RayMor 主导，开发过程使用 Claude Code 和 Codex 协作完成。
+- **分镜检查**可以找出提前引用或被重复移除的对象。实际场景是否遵循分镜，要看渲染。
+- **像素警告**适合找空白、冻结和疑似裁切，并排的小图也可能触发警告。字幕带、满版背景和刻意保留的静帧都值得人工复看。
+- **视觉盲评**只提供抽帧给评审模型；听感、讲解准确性与镜头之间的运动仍需要人看片。历史隔离基准的 `bench` 依赖 macOS 的 `sandbox-exec`。
+
+## 许可与致谢
+
+RayMor 主导开发。渲染使用 Manim Community，动画编排受到 3Blue1Brown 启发。两者与本项目独立。代码采用 MIT 许可。[LICENSE](LICENSE)

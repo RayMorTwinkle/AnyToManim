@@ -1,0 +1,349 @@
+{
+  "python": "3.12.13",
+  "platform": [
+    "Darwin",
+    "arm64"
+  ],
+  "runner_sha256": "fa7f8676299a75f46e59201cf10c455caf39506b2636f14869a365b4db83a318",
+  "source_sha256": {
+    "src/anytomanim/subs.py": "9b4b979f5a9fafc039789d5fb5777a5e21a3b6d135bdfad7a39b6037ae1f72d6"
+  },
+  "passed": 6,
+  "total": 12,
+  "results": [
+    {
+      "case": "complete-audit",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:03,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "reference-only",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "estimate-only",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: no --audit/--ref-srt — subtitle timing is ESTIMATED from audio_seconds + gap and will drift\nsubtitle timing: estimate\n",
+      "timing": "estimate",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:02,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "reordered-beats",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 2,
+          "positive_cues": 2,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:01,000\n听\n\n2\n00:00:02,300 --> 00:00:04,300\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "bilingual-short-translation",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.en.srt\nout/beats.zh.srt\nout/beats.bilingual.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 6,
+          "positive_cues": 6,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:01,587\n观测波形中的持续变化并标出每一段旁白的开始和\n\n2\n00:00:01,587 --> 00:00:01,667\n结束。\n\n3\n00:00:01,667 --> 00:00:02,253\n观测波形中的持续变化并标出每一段旁白的开始和\n\n4\n00:00:02,253 --> 00:00:02,333\n结束。\n\n5\n00:00:02,333 --> 00:00:02,920\n观测波形中的持续变化并标出每一段旁白的开始和\n\n6\n00:00:02,920 --> 00:00:03,000\n结束。\n"
+        },
+        "en": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:01,000 --> 00:00:03,000\nA\n"
+        },
+        "bilingual": {
+          "cues": 6,
+          "positive_cues": 1,
+          "meets_contract": false,
+          "srt": "1\n00:00:01,000 --> 00:00:01,000\n\n观测波形中的持续变化并标出每一段旁白的开始和\n\n2\n00:00:01,000 --> 00:00:01,000\n\n结束。\n\n3\n00:00:01,000 --> 00:00:01,000\n\n观测波形中的持续变化并标出每一段旁白的开始和\n\n4\n00:00:01,000 --> 00:00:01,000\n\n结束。\n\n5\n00:00:01,000 --> 00:00:01,000\n\n观测波形中的持续变化并标出每一段旁白的开始和\n\n6\n00:00:01,000 --> 00:00:03,000\nA\n结束。\n"
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "partial-render",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": false,
+          "srt": "1\n00:00:01,000 --> 00:00:03,000\n看\n"
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "duplicate-id",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": false,
+          "srt": "1\n00:00:15,000 --> 00:00:17,000\n看\n"
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "damaged-audit-json",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/cli.py\", line 518, in <module>\n    main()\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/cli.py\", line 514, in main\n    a.f(a)\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/cli.py\", line 309, in cmd_subtitles\n    made = subs.generate(beats, out_dir,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/subs.py\", line 196, in generate\n    times, source = beat_timings(beats, ref_srt, gap, audit)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/subs.py\", line 110, in beat_timings\n    t = _from_audit(beats, audit)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-audio-baseline.DiSdNCcg/src/anytomanim/subs.py\", line 81, in _from_audit\n    data = json.loads(audit.read_text())\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-replay-python.gDvBlzar/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-replay-python.gDvBlzar/lib/python3.12/json/decoder.py\", line 338, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/anytomanim-replay-python.gDvBlzar/lib/python3.12/json/decoder.py\", line 356, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 11 (char 10)\n",
+      "timing": null,
+      "tracks": {
+        "zh": {
+          "cues": 0,
+          "positive_cues": 0,
+          "meets_contract": false,
+          "srt": ""
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "negative-origin",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: audit\n",
+      "timing": "audit",
+      "tracks": {
+        "zh": {
+          "cues": 0,
+          "positive_cues": 0,
+          "meets_contract": false,
+          "srt": "1\n-1:59:59,000 --> 00:00:01,000\n看\n"
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "reversed-reference",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "subtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 0,
+          "meets_contract": false,
+          "srt": "1\n00:00:04,000 --> 00:00:03,000\n看\n"
+        }
+      },
+      "passed": false
+    },
+    {
+      "case": "incomplete-audit",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--audit",
+        "scene.audit.json",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: scene.audit.json lacks some beat ids — trying other timing sources\nsubtitle timing: ref-srt\n",
+      "timing": "ref-srt",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:04,000 --> 00:00:06,000\n看\n"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "unrelated-reference",
+      "args": [
+        "-m",
+        "anytomanim.cli",
+        "subtitles",
+        "beats.json",
+        "-o",
+        "out",
+        "--ref-srt",
+        "reference.srt"
+      ],
+      "exit": 0,
+      "stdout": "out/beats.zh.srt\n",
+      "stderr": "warning: reference.srt cues do not match beats.json narration (was the scene rendered from this beats.json?) — falling back to ESTIMATED timing, subtitles may drift\nsubtitle timing: estimate\n",
+      "timing": "estimate",
+      "tracks": {
+        "zh": {
+          "cues": 1,
+          "positive_cues": 1,
+          "meets_contract": true,
+          "srt": "1\n00:00:00,000 --> 00:00:02,000\n看\n"
+        }
+      },
+      "passed": true
+    }
+  ]
+}

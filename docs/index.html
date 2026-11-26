@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101118">
+  <meta name="description" content="AnyToManim 把每句旁白变成 Manim 的动画节拍。动手切换傅里叶分镜，观看中文短片，回看隔离评测。">
+  <title>AnyToManim · 声音驱动的动画工作台</title>
+  <link rel="stylesheet" href="showcase/site.css">
+  <script defer src="showcase/score.js"></script>
+  <noscript><style>.instrument .stage,.instrument .score-row,.instrument .readout{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast wrap">
+  <a href="#main" class="brand" aria-label="AnyToManim 首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>AnyToManim</a>
+  <nav aria-label="主导航"><a href="#score">节拍台</a><a href="#film">短片</a><a href="#record">实验记录</a></nav>
+  <a class="repo" href="https://github.com/RayMorTwinkle/AnyToManim">GitHub</a>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="lead">
+      <p class="kicker"><span class="rule"></span>声音驱动的 Manim 工作台</p>
+      <h1 id="hero-title">让旁白决定<br><em>画面的节奏。</em></h1>
+      <p class="intro">先量出每句旁白的时长，再给动画分配时间。编码 Agent 用分镜规则保留画面中的线索，让观众沿着同一个图形，从问题看到答案。</p>
+      <div class="lead-links"><a class="primary" href="#film"><span class="play-icon" aria-hidden="true"></span>观看中文短片</a><a class="text-link" href="#record">读评测记录</a></div>
+    </div>
+    <figure class="instrument" id="score" aria-labelledby="score-title">
+      <div class="instrument-head"><span class="scene-label" id="score-title">交互分镜<span class="slash">/</span>傅里叶级数</span><span class="muted small">无声预览</span></div>
+      <div class="stage">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="equation" id="equation">sin(x)</div>
+        <span class="stage-credit">等距波形示意</span>
+      </div>
+      <figcaption>
+        <noscript>这个无声分镜保留同一条正弦曲线，依次叠上三次和五次谐波，展示它怎样接近方波。启用 JavaScript 可以切换节拍，或继续往下观看中文短片。</noscript>
+        <div class="score-row"><span class="muted small">选择节拍</span><div class="beats" role="group" aria-label="选择傅里叶分镜节拍">
+          <button type="button" data-beat="0" aria-pressed="true">基频</button>
+          <button type="button" data-beat="1" aria-pressed="false">三次谐波</button>
+          <button type="button" data-beat="2" aria-pressed="false">五次谐波</button>
+        </div><button id="motion" class="motion" type="button" aria-label="暂停波形动画" title="暂停波形动画"><span aria-hidden="true"></span></button></div>
+        <div class="readout" aria-live="polite" aria-atomic="true"><span class="beat-id mono" id="beat-id">b01</span><p id="narration">先画出一条正弦曲线，留意波峰的位置。</p></div>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="workflow wrap" aria-labelledby="flow-title">
+    <h2 id="flow-title">一段动画经过哪些检查？</h2>
+    <div class="steps">
+      <article><span class="file mono">storyboard.json</span><h3>交代物件的去向</h3><p>逐拍声明保留、变形和退场，检查引用的物件是否在场。</p></article>
+      <article><span class="file mono">beats.json</span><h3>量一句话的长度</h3><p>逐拍合成旁白，记录音频文件和实测时长，供场景读取。</p></article>
+      <article><span class="file mono">preview</span><h3>回看真正的画面</h3><p>对照抽帧和审计记录，定位哪一拍超时、内容太小或长时间静止。</p></article>
+    </div>
+  </section>
+
+  <section class="film wrap" id="film" aria-labelledby="film-title">
+    <div class="section-note"><span class="rule"></span>项目短片</div>
+    <div class="section-heading"><h2 id="film-title">把时间轴放上大银幕。</h2><a class="text-link" href="media/promo.mp4">打开 MP4</a></div>
+    <video class="screen" controls playsinline preload="none" poster="showcase/promo-poster.webp" aria-label="AnyToManim 中文宣传片，含中文旁白与画内字幕" src="media/promo.mp4">浏览器不支持内嵌播放。<a href="media/promo.mp4">下载中文短片</a></video>
+  </section>
+
+  <section class="records wrap" id="record" aria-labelledby="record-title">
+    <div class="section-note"><span class="rule"></span>实验记录</div>
+    <h2 id="record-title">设计判断，要经得起回放。</h2>
+    <div class="record-grid">
+      <article><span class="file mono">refactor / 1126</span><h3>同一拍，中英文字幕有多久？</h3><p>固定字幕用例中，符合预期的数量从 6/12 变为 12/12。展开这条双语反例，检查一个英文字母如何影响整段中文。</p>
+        <details class="sample"><summary>核对同一条字幕的首尾时间</summary><p>首段字幕的起点都是 1 秒。备份在 1.000 秒结束，重构版在 1.585 秒结束。整拍六条双语字幕中，有正时长的条数从一条变为六条。</p><div><a href="evals/artifacts/before.json">备份输出</a> · <a href="evals/artifacts/after.json">重构输出</a></div></details>
+        <a class="text-link" href="evals/refactor-1126-report.md">读本轮报告与复现方法</a></article>
+      <article><span class="file mono">archive / round 2</span><h3>同主题，观察镜头连续性</h3><p>并排看片，跟踪梯度下降、傅里叶级数和哈希表中的主图。归档注明了各组使用的工具与模型思考强度。</p>
+        <a class="text-link" href="evals/round2/index.html">打开历史影片对照</a></article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap foot"><span class="brand">AnyToManim</span><span>RayMorTwinkle · MIT</span><a href="https://github.com/RayMorTwinkle/AnyToManim">查看源代码</a></div></footer>
+</body>
+</html>

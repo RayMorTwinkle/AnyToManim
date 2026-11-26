@@ -1,0 +1,168 @@
+{
+  "platform": [
+    "Darwin",
+    "arm64"
+  ],
+  "python": "3.13.12",
+  "ffmpeg": "ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpeg_sha256": "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e",
+  "runner_sha256": "0b5c0057787c0088a4f79f366a7749cf4a7087de81d685a9d7842b1e5fad5c2c",
+  "input": {
+    "language": "zh",
+    "beats": [
+      {
+        "id": "b01",
+        "narration": "这一拍展示第一个采样点的位置变化。这一拍展示第二个采样点的位置变化。这一拍展示第三个采样点的位置变化。这一拍展示第四个采样点的位置变化。这一拍展示第五个采样点的位置变化。这一拍展示第六个采样点的位置变化。",
+        "audio_seconds": 3,
+        "subtitle": {
+          "zh": "这一拍展示第一个采样点的位置变化。这一拍展示第二个采样点的位置变化。这一拍展示第三个采样点的位置变化。这一拍展示第四个采样点的位置变化。这一拍展示第五个采样点的位置变化。这一拍展示第六个采样点的位置变化。",
+          "en": "A"
+        }
+      }
+    ]
+  },
+  "create": [
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "color=black:s=640x360:r=30:d=3",
+    "-c:v",
+    "libx264",
+    "-pix_fmt",
+    "yuv420p",
+    "black.mp4"
+  ],
+  "cli": [
+    "-m",
+    "anytomanim.cli",
+    "subtitles",
+    "beats.json",
+    "--audit",
+    "scene.audit.json",
+    "--burn",
+    "black.mp4",
+    "--burn-out",
+    "result.mp4"
+  ],
+  "stdout": "subs/beats.en.srt\nsubs/beats.zh.srt\nsubs/beats.bilingual.srt\nresult.mp4\n",
+  "stderr": "subtitle timing: audit\n",
+  "bilingual_srt": "1\n00:00:00,000 --> 00:00:00,000\n\n这一拍展示第一个采样点的位置变化。\n\n2\n00:00:00,000 --> 00:00:00,000\n\n这一拍展示第二个采样点的位置变化。\n\n3\n00:00:00,000 --> 00:00:00,000\n\n这一拍展示第三个采样点的位置变化。\n\n4\n00:00:00,000 --> 00:00:00,000\n\n这一拍展示第四个采样点的位置变化。\n\n5\n00:00:00,000 --> 00:00:00,000\n\n这一拍展示第五个采样点的位置变化。\n\n6\n00:00:00,000 --> 00:00:03,000\nA\n这一拍展示第六个采样点的位置变化。\n",
+  "reference_srt": "1\n00:00:00,000 --> 00:00:00,500\nA\n这一拍展示第一个采样点的位置变化。\n\n2\n00:00:00,500 --> 00:00:01,000\nA\n这一拍展示第二个采样点的位置变化。\n\n3\n00:00:01,000 --> 00:00:01,500\nA\n这一拍展示第三个采样点的位置变化。\n\n4\n00:00:01,500 --> 00:00:02,000\nA\n这一拍展示第四个采样点的位置变化。\n\n5\n00:00:02,000 --> 00:00:02,500\nA\n这一拍展示第五个采样点的位置变化。\n\n6\n00:00:02,500 --> 00:00:03,000\nA\n这一拍展示第六个采样点的位置变化。\n",
+  "oracle": [
+    "-v",
+    "error",
+    "-i",
+    "black.mp4",
+    "-vf",
+    "subtitles=reference.srt:force_style='FontName=Hiragino Sans GB,FontSize=14,PlayResX=512,PlayResY=288,MarginL=24,MarginR=24,MarginV=8,OutlineColour=&H80000000,BorderStyle=1,Outline=1,Shadow=0'",
+    "reference.mp4"
+  ],
+  "samples": [
+    {
+      "t": 0.25,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": false
+    },
+    {
+      "t": 0.75,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": false
+    },
+    {
+      "t": 1.25,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": false
+    },
+    {
+      "t": 1.75,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": false
+    },
+    {
+      "t": 2.25,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": false
+    },
+    {
+      "t": 2.75,
+      "ink_pixels": 586,
+      "mask_sha256": "b2ab475bfbbad9e1ae5e2c0e60ca64647de68c6f42f2d7510a03fc6ebf5a95b1",
+      "pixel_distances": [
+        41,
+        55,
+        55,
+        52,
+        73,
+        14
+      ],
+      "nearest_labels": [
+        6
+      ],
+      "matches_expected": true
+    }
+  ],
+  "correct_midpoints": 1,
+  "unique_masks": 1
+}
