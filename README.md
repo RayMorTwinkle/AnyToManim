@@ -1,37 +1,104 @@
 <div align="center">
-<img src="assets/logo.svg" alt="" width="88">
+  <img src="assets/logo.svg" alt="AnyToManim 标志" width="88">
 
-# AnyToManim
+  # AnyToManim
 
-**用旁白给动画定时，让同一个物件接住下一句话。**
+  **让旁白带着动画走，让每一个想法都值得被看见。**
 
-面向编码 Agent 和 Manim 作者的讲解视频工具箱 · Python 3.10+ · MIT
+  面向编码 Agent 和 Manim 创作者的讲解视频工具箱
 
-[中文交互展台](docs/index.html) · [观看中文宣传片](docs/media/promo.mp4) · [重放本轮评测](docs/evals/refactor-1126-report.md) · [English](README_en.md)
+  [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+  [![Manim Community](https://img.shields.io/badge/Manim-Community-7C3AED?style=for-the-badge)](https://www.manim.community/)
+  [![License MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
+  [![在线体验](https://img.shields.io/badge/GitHub_Pages-在线体验-0891B2?style=for-the-badge&logo=github&logoColor=white)](https://raymortwinkle.github.io/AnyToManim/)
+  [![中文宣传片](https://img.shields.io/badge/▶-中文宣传片-F97316?style=for-the-badge)](https://raymortwinkle.github.io/AnyToManim/media/promo.mp4)
+  [![GitHub stars](https://img.shields.io/github/stars/RayMorTwinkle/AnyToManim?style=for-the-badge&logo=github&label=Star&color=EAB308)](https://github.com/RayMorTwinkle/AnyToManim)
+
+  [✨ 在线交互体验站](https://raymortwinkle.github.io/AnyToManim/) · [🎬 观看中文宣传片](https://raymortwinkle.github.io/AnyToManim/media/promo.mp4) · [🚀 3 分钟上手](#quickstart) · [📊 实测对比](#results) · [🏗️ 核心架构](#architecture)
+
+  [English](README_en.md)
 </div>
 
-## 看一眼成片
+<div align="center">
+  <a href="https://raymortwinkle.github.io/AnyToManim/media/promo.mp4"><img src="docs/media/showcase-1.png" alt="AnyToManim 中文宣传片封面，点击观看" width="100%"></a>
+  <p><strong>▶ 点击封面，观看中文宣传片</strong> · <a href="https://raymortwinkle.github.io/AnyToManim/">进入交互体验站 ↗</a></p>
+</div>
 
-讲梯度下降时，观众要追的是曲线上的那个点。下一句讲斜率，如果点、曲线和坐标轴一起消失，观众就得重新认图。下面两行来自仓库已有的同题影片。可以沿着黄点的轨迹看一次，再留意换拍时哪些对象还在。[历史影片对照页](docs/evals/round2/index.html)
+<table>
+  <tr>
+    <td align="center"><img src="docs/media/showcase-2.png" alt="分镜示意：追踪曲线、标记点和位移箭头的去向" width="100%"><br><strong>🎬 下一拍，谁留下？</strong><br>用分镜追踪物件，让讲解连贯起来。</td>
+    <td align="center"><img src="docs/media/showcase-3.png" alt="AnyToManim 宣传片中的参数曲面视觉画面" width="100%"><br><strong>✨ 从一句话开始</strong><br>把想讲的内容，做成跟得上的动画。</td>
+  </tr>
+</table>
 
-![历史评测中的梯度下降画面，上排使用旧工具，下排加入了编排规范](assets/readme/gradient-before-after.png)
+<details>
+<summary>🎥 在支持 HTML 视频的环境中播放</summary>
+<br>
+<video controls width="100%" poster="docs/media/showcase-1.png">
+  <source src="https://raymortwinkle.github.io/AnyToManim/media/promo.mp4" type="video/mp4">
+  你的环境不支持内嵌视频，请使用下方链接观看。
+</video>
+<p>GitHub README 可能不显示视频播放器，可<a href="https://raymortwinkle.github.io/AnyToManim/media/promo.mp4">直接观看宣传片</a>，或前往<a href="https://raymortwinkle.github.io/AnyToManim/">在线体验站</a>。</p>
+</details>
 
-克隆后用浏览器打开 `docs/index.html` 即可操作交互展台和播放本地媒体。历史对照还收录了傅立叶级数和哈希表。每种配置在每个主题上只保留一支片，部分配置的模型思考强度也不同，适合逐镜找问题。关于这轮重构的结论和原始输出，见[字幕评测报告](docs/evals/refactor-1126-report.md)。
+## 💡 为什么做它？
 
-## 它怎样工作
+你是不是也遇到过：讲到一半，旁白还没说完，画面已经切走；好不容易认清的曲线和小点，下一句话又消失了？🎙️
 
-| 创作时要决定什么 | 存在哪里 | 下一步怎样检查 |
-| --- | --- | --- |
-| 每一拍讲什么，屏幕上发生什么 | `beats.json` 的 `narration`、`visual`、可选双语 `subtitle` | 合成后回填实际音频文件和时长 |
-| 哪些物件留下、变形或退场 | `storyboard.json`，用稳定的对象 ID 串起镜头 | 渲染前运行 `storyboard`，定位引用了不存在对象的节拍 |
-| 动作怎样跟着这句旁白走 | Manim 场景用 `voiceover(beat="b02")` 取得实测时长 | 低清渲染后用 `preview` 查看逐拍画面、残留对象和时长 |
-| 播放器该在哪一刻换字幕 | 渲染生成的 `<场景>.audit.json` | 用 `subtitles` 输出 SRT 或封装可切换字幕轨 |
+**AnyToManim 帮你把讲解拆成一拍一拍**：先写旁白和分镜，量出真实语音时长，再让 Manim 动画跟着它走。物件该留下、变形还是退场，都可以提前规划，让观众更容易跟上你的思路。👀
 
-宿主 Agent 写文案、分镜和场景代码。CLI 负责可独立重跑的工作。正式 TTS 可以生成不同的读法，因此场景复用已经量过的那份 WAV。完整的创作顺序和可执行的编排范例随 Python 包分发。[工作流](src/anytomanim/guides/WORKFLOW.md) · [编排指南](src/anytomanim/guides/ORCHESTRATION.md) · [动画范例](src/anytomanim/guides/recipes/README.md)
+## ✨ 核心亮点
 
-## 先跑一拍
+- 🎙️ **旁白先行**：先合成并测量每一拍的音频，再用实测时长安排动画；修改旁白后，未改动的语音可以复用缓存。
+- 🧩 **分镜有记忆**：用稳定的对象 ID 描述物件的保留、变形和退场；渲染前检查对象生命周期，减少换拍时的断裂。
+- 🤝 **为 Agent 准备，也让人看得懂**：宿主 Agent 负责文案、分镜和场景代码，CLI 负责可独立运行的合成、渲染和检查；创作过程可查看、修改、重跑。
+- 🔍 **看见问题再修改**：逐拍预览图和渲染审计帮助发现残留、重叠或时长问题；视频检查还能提示停帧、静音和黑帧等线索。
+- 🌏 **字幕和成片一起交付**：支持生成中英及双语 SRT、封装可切换字幕轨，还能拼接场景、混入背景音乐。
 
-下面的示例讲解在平方函数上做两次梯度下降。第一步只检查分镜，用 Python 3.10 或更新版本即可，在仓库根目录运行。
+<a name="architecture"></a>
+## 🏗️ 工作原理
+
+创意由人或宿主 Agent 完成，工具负责把每一步变成可检查的工件。它是一套工作流，不是输入一句话就自动保证成片质量的黑盒。
+
+```mermaid
+flowchart LR
+    A["💡 主题 / 素材"] --> B["✍️ 宿主 Agent 或作者<br/>旁白 beats + 对象分镜"]
+    B --> C["🧩 storyboard<br/>检查对象生命周期"]
+    C --> D["🎙️ TTS<br/>逐拍合成并测量时长"]
+    D --> E["🎨 Manim 场景代码<br/>按实测语音安排动画"]
+    E --> F["🎬 render<br/>视频 + 时间审计"]
+    F --> G["🔍 preview<br/>检查画面并迭代"]
+    G -->|"修改后重渲染"| E
+    G --> H["📦 字幕 / 拼接 / 背景音乐<br/>交付成片"]
+```
+
+字幕优先使用渲染审计时间；没有可用审计或匹配的参考 SRT 时会退回估计时间，并可能产生偏差。[查看完整工作流](src/anytomanim/guides/WORKFLOW.md) · [Agent Skill](skills/anytomanim/SKILL.md)
+
+<a name="results"></a>
+## 📊 实测改善：让字幕真的有时间出现
+
+一段长中文配一个英文单字母时，旧版虽然导出了六条双语字幕，其中五条的起止时间却相同。下面是 **2026-11-26 字幕工具定向评测**的同口径对照：
+
+| 检查项目 | Before · 备份版 | After · 重构版 |
+| --- | ---: | ---: |
+| 字幕 CLI 契约用例通过 | 6 / 12 | **12 / 12** |
+| 短译文样例中有正显示时长的双语字幕 | 1 / 6 | **6 / 6** |
+| 烧录视频中匹配预期中文的采样点 | 1 / 6 | **6 / 6** |
+
+<details>
+<summary>📎 看懂数字：测试口径与边界</summary>
+
+- 12 个 CLI 用例包含预先设定的正常对照和已知薄弱场景；12/12 只说明这组契约通过，不代表线上故障率或整体性能。
+- 正时长统计来自同一条双语 SRT；烧录测试使用另一段三秒合成视频，在六个半秒区间各取一个中点，与独立对照画面的中文字形掩码比较。
+- 正时长不等于足够读完：报告中的短译文样例仍有一段仅显示 81 毫秒。影片美感、听感、逐字声画同步和学习效果不在这组结论内。
+- 基线为 `backup1126`，对照为 `refactor/1126`；复现环境、脚本和原始记录见[完整评测报告](docs/evals/refactor-1126-report.md)。
+
+</details>
+
+<a name="quickstart"></a>
+## 🚀 3 分钟本地跑起来
+
+先用 Python 3.10+ 跑一遍自带的梯度下降分镜检查，无需安装 Manim 或配置语音服务：
 
 ```bash
 git clone https://github.com/RayMorTwinkle/AnyToManim.git
@@ -41,7 +108,7 @@ PYTHONPATH=src python3 -m anytomanim.cli storyboard \
 # storyboard: ok (3 beats)
 ```
 
-有 macOS 本机语音、FFmpeg/ffprobe 和 Manim 所需的原生依赖后，可以继续做出可播放的草稿。在同一终端运行以下命令。复制示例是为了方便 TTS 将实测时长写回节拍文件，并保留原始文案供对照。
+想继续生成可播放的草稿？下面以 **macOS 本地语音**为例，需要先准备 FFmpeg/ffprobe 和 Manim 所需的原生依赖（包括 LaTeX、字体等）；依赖安装和渲染耗时不计入上面的快速检查。`doctor` 会提示缺少的工具。
 
 ```bash
 python3 -m venv .venv
@@ -49,6 +116,7 @@ source .venv/bin/activate
 python -m pip install -e .
 export ANYTOMANIM_TTS=draft
 anytomanim doctor
+
 demo_dir=$(mktemp -d)
 cp -R examples/gradient-step/. "$demo_dir/"
 cd "$demo_dir"
@@ -58,35 +126,16 @@ anytomanim preview "$movie"
 anytomanim subtitles beats.json --mux "$movie" --mux-out gradient-step.mp4
 ```
 
-打开生成的 `gradient-step.mp4`，在播放器的字幕菜单切换中英轨道。修改一句旁白后重新执行 TTS、渲染与字幕命令，未改动的旁白将复用缓存。切换正式语音时取消 `ANYTOMANIM_TTS` 并配置自己的语音服务。给 Agent 使用时，可直接交给它项目的 [Skill](skills/anytomanim/SKILL.md)，或执行 `anytomanim export-guides ./guides` 导出指南。
+打开生成的 `gradient-step.mp4`，在播放器的字幕菜单中切换中英文。草稿语音使用 macOS 的本地语音；正式语音需要取消草稿模式并配置语音服务。更多命令可运行 `anytomanim --help` 查看。
 
-## 为什么要测字幕
+## 📚 延伸阅读 & 许可
 
-旧版里，英文一词配上较长的中文译文，会生成起止时间相同的字幕。SRT 文件能写出，播放器却没有时间展示那些字。另一个入口接受显式指定的渲染审计，如果拿到中途失败的记录，也可能把不完整的时间信息传给下游。
+- ✨ [在线交互体验站](https://raymortwinkle.github.io/AnyToManim/) · 🎬 [中文宣传片](https://raymortwinkle.github.io/AnyToManim/media/promo.mp4) · [历史影片对照](docs/evals/round2/index.html)
+- 📊 [字幕评测报告与复现方法](docs/evals/refactor-1126-report.md) · [评测脚本与原始记录](docs/evals/artifacts/)
+- 🛠️ [创作工作流](src/anytomanim/guides/WORKFLOW.md) · [分镜编排指南](src/anytomanim/guides/ORCHESTRATION.md) · [动画范例](src/anytomanim/guides/recipes/README.md)
+- 👋 [Ray 的个人主页](https://raymor.top) · 📄 [MIT License](LICENSE)
 
-用同一份脚本调用两版的 `subtitles`，固定案例中符合预期的数量从 **6/12 到 12/12**。长中文配一个英文字母的那一拍，六条双语字幕里有正时长的从 **1 条到 6 条**。其中仍有片段只显示 81 毫秒，是否读得完要另外验证。影片的美感和逐字口型同步属于另一个评测问题。[对照报告](docs/evals/refactor-1126-report.md) · [脚本和原始记录](docs/evals/artifacts/)
-
-## 按需使用 CLI
-
-| 要做的事 | 命令 |
-| --- | --- |
-| 检查环境、导出写作和分镜规范 | `doctor`、`export-guides` |
-| 检查分镜的对象生命周期 | `storyboard` |
-| 合成或复用逐拍旁白，量音频时长 | `tts`、`measure` |
-| 渲染场景，检查逐拍画面与审计 | `render`、`preview` |
-| 拼接成片、封字幕、混入可闪避的背景音乐 | `assemble`、`subtitles`、`bgm` |
-| 检测停帧、静音、黑帧等，制作人工盲评材料 | `eval`、`blind` |
-| 安排成对视觉评审、隔离运行评测、汇总结果 | `judge`、`bench`、`bench-report` |
-| 通过内置参考驱动批量生成 | `run` |
-
-查看 `anytomanim <命令> --help` 获取参数。跑本地测试可在激活虚拟环境后使用 `python -m unittest discover -s tests -v`。一些测试会实际调用渲染器、字体栈或系统媒体工具。
-
-## 怎样解释评测
-
-- **分镜检查**可以找出提前引用或被重复移除的对象。实际场景是否遵循分镜，要看渲染。
-- **像素警告**适合找空白、冻结和疑似裁切，并排的小图也可能触发警告。字幕带、满版背景和刻意保留的静帧都值得人工复看。
-- **视觉盲评**只提供抽帧给评审模型；听感、讲解准确性与镜头之间的运动仍需要人看片。历史隔离基准的 `bench` 依赖 macOS 的 `sandbox-exec`。
-
-## 许可与致谢
-
-RayMor 主导开发。渲染使用 Manim Community，动画编排受到 3Blue1Brown 启发。两者与本项目独立。代码采用 MIT 许可。[LICENSE](LICENSE)
+<div align="center">
+  <p>如果它帮你把一个想法讲清楚了，欢迎给项目一个 ⭐ Star。</p>
+  <p>由 RayMor 主导开发 · 使用 Manim Community · 动画编排受到 3Blue1Brown 启发</p>
+</div>
